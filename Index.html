@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎂 Selamat Ulang Tahun! — Buka Kado Spesial</title>
+
+    <!-- ==================== GOOGLE FONTS ==================== -->
+    <!-- Playfair Display: untuk judul elegan & typewriter -->
+    <!-- Caveat: untuk caption tulisan tangan di polaroid -->
+    <!-- Inter: untuk body text yang bersih -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Inter:wght@300;400;500&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap"
+        rel="stylesheet"
+    >
+
+    <!-- ==================== CDN CANVAS-CONFETTI ==================== -->
+    <!-- Library untuk efek ledakan confetti/sparkles -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js">
+    </script>
+
+    <style>
+        /* ==================== CSS RESET & VARIABEL WARNA ==================== */
+        :root {
+            --bg-deep: #121420;
+            /* Dark Charcoal / Midnight Navy */
+            --bg-surface: #1a1c2e;
+            --rose-gold: #b76e79;
+            --rose-gold-light: #d4a0a7;
+            --soft-pink: #e8c4c8;
+            --warm-white: #faf3f0;
+            --text-primary: #faf3f0;
+            --text-secondary: #c9b8b0;
+            --gold-accent: #c9a96e;
+            --tape-color: rgba(255, 255, 255, 0.55);
+            --polaroid-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+            --transition-smooth: 0.5s cubic-bezier(0.25, 0.1, 0.25, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-deep);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* ==================== BACKGROUND STARS (KONTEN UTAMA) ==================== */
+        /* Bintang-bintang halus berkelap-kelip di background */
+        .stars-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .star-dot {
+            position: absolute;
+            background: var(--warm-white);
+            border-radius: 50%;
+            animation: twinkle var(--twinkle-dur) ease-in-out infinite;
+            animation-delay: var(--twinkle-delay);
+            opacity: 0;
+        }
+        @keyframes twinkle {
+            0%,
+            100% {
+                opacity: 0.15;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.7;
+                transform: scale(1.6);
+            }
+        }
+
+        /* ==================== OVERLAY GIFT BOX (LAYAR AWAL) ==================== */
+        #gift-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: radial-gradient(ellipse at center, #1a1c30 0%, #0d0e1a 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+            opacity: 1;
+            visibility: visible;
+            cursor: pointer;
+            /* Bintang di overlay */
+            overflow: hidden;
+        }
+        #gift-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        /* Bintang overlay */
+        #gift-overlay .overlay-stars {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+        #gift-overlay .overlay-stars .star-dot {
+            background: var(--warm-white);
+        }
+
+        /* Label klik */
+        .gift-label {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(0.95rem, 2vw, 1.25rem);
+            color: var(--text-secondary);
+            letter-spacing: 0.06em;
+            margin-top: 1.8rem;
+            animation: labelPulse 2.5s ease-in-out infinite;
+            text-align: center;
+            z-index: 2;
+            user-select: none;
+        }
+        @keyframes labelPulse {
+            0%,
+            100% {
+                opacity: 0.5;
+                transform: translateY(0);
+            }
+            50% {
+                opacity: 1;
+                transform: translateY(-4px);
+            }
+        }
+
+        /* ==================== GIFT BOX CSS ART ==================== */
+        .gift-box-wrapper {
+            position: relative;
+            z-index: 2;
+            width: clamp(140px, 28vw, 200px);
+            height: clamp(140px, 28vw, 200px);
+            transition: transform 0.3s ease;
+        }
+        .gift-box-wrapper:hover {
+            transform: scale(1.04);
+        }
+        .gift-box-wrapper:active {
+            transform: scale(0.96);
+        }
+
+        /* Badan kado */
+        .gift-body {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 82%;
+            height: 62%;
+            background: linear-gradient(145deg, #c97d87 0%, #a85d68 50%, #8f4b55 100%);
+            border-radius: 10px 10px 6px 6px;
+            box-shadow:
+                0 8px 32px rgba(0, 0, 0, 0.4),
+                inset 0 2px 0 rgba(255, 255, 255, 0.15);
+            z-index: 1;
+        }
+        /* Pita vertikal pada badan kado */
+        .gift-body::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            top: 0;
+            bottom: 0;
+            width: 18%;
+            background: linear-gradient(180deg,
+                    rgba(255, 220, 210, 0.85) 0%,
+                    rgba(240, 200, 185, 0.7) 50%,
+                    rgba(255, 220, 210, 0.85) 100%);
+            border-radius: 2px;
+            z-index: 2;
+        }
+        /* Pita horizontal pada badan kado */
+        .gift-ribbon-h {
+            position: absolute;
+            left: 10%;
+            right: 10%;
+            top: 38%;
+            height: 14%;
+            background: linear-gradient(180deg,
+                    rgba(255, 220, 210, 0.85) 0%,
+                    rgba(240, 200, 185, 0.7) 50%,
+                    rgba(255, 220, 210, 0.85) 100%);
+            border-radius: 2px;
+            z-index: 3;
+        }
+
+        /* Tutup kado */
+        .gift-lid {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%) translateY(0);
+            width: 92%;
+            height: 35%;
+            background: linear-gradient(145deg, #d4949e 0%, #b76e79 50%, #9a5560 100%);
+            border-radius: 12px 12px 4px 4px;
+            box-shadow:
+                0 4px 20px rgba(0, 0, 0, 0.35),
+                inset 0 2px 0 rgba(255, 255, 255, 0.2);
+            z-index: 4;
+            transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1),
+                opacity 0.5s ease;
+        }
+        /* Tutup terbuka */
+        .gift-lid.open {
+            transform: translateX(-50%) translateY(-90%) rotate(-10deg);
+            opacity: 0;
+        }
+
+        /* Pita vertikal di tutup */
+        .gift-lid::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            top: 0;
+            bottom: 0;
+            width: 16%;
+            background: linear-gradient(180deg,
+                    rgba(255, 220, 210, 0.9) 0%,
+                    rgba(240, 200, 185, 0.75) 50%,
+                    rgba(255, 220, 210, 0.9) 100%);
+            border-radius: 2px;
+        }
+        /* Pita horizontal di tutup */
+        .gift-lid .ribbon-h-lid {
+            position: absolute;
+            left: 8%;
+            right: 8%;
+            top: 42%;
+            height: 20%;
+            background: linear-gradient(180deg,
+                    rgba(255, 220, 210, 0.9) 0%,
+                    rgba(240, 200, 185, 0.75) 50%,
+                    rgba(255, 220, 210, 0.9) 100%);
+            border-radius: 2px;
+            z-index: 5;
+        }
+        /* Simpul pita (bow) di atas tutup */
+        .gift-bow {
+            position: absolute;
+            top: -22%;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 6;
+            width: 36%;
+            height: 36%;
+            pointer-events: none;
+        }
+        .gift-bow::before,
+        .gift-bow::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 55%;
+            height: 70%;
+            background: var(--rose-gold-light);
+            border-radius: 50% 50% 40% 40%;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+        .gift-bow::before {
+            left: -10%;
+            transform: rotate(-30deg) translateY(-50%);
+        }
+        .gift-bow::after {
+            right: -10%;
+            transform: rotate(30deg) translateY(-50%);
+        }
+        /* Titik tengah pita */
+        .gift-bow-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 28%;
+            height: 28%;
+            background: #f0c6c6;
+            border-radius: 50%;
+            z-index: 7;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+        }
+
+        /* ==================== MAIN CONTENT ==================== */
+        #main-content {
+            position: relative;
+            z-index: 1;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 1s ease 0.3s, transform 1s ease 0.3s;
+            pointer-events: none;
+            padding: 2rem 1.5rem 4rem;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        #main-content.visible {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: all;
+        }
+
+        /* ==================== HERO / TYPEWRITER SECTION ==================== */
+        .hero-section {
+            text-align: center;
+            padding: 3rem 0 2.5rem;
+            min-height: 220px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .typewriter-wrapper {
+            display: inline-block;
+            text-align: center;
+            max-width: 650px;
+        }
+        /* 
+        ✏️ GANTI TEKS UCAPAN DI SINI:
+        Cari variabel `typewriterLines` di bagian JavaScript untuk mengubah
+        teks yang diketik. 
+        */
+        .typewriter-line {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.3rem, 3.5vw, 2rem);
+            font-weight: 500;
+            font-style: italic;
+            color: var(--warm-white);
+            line-height: 1.7;
+            letter-spacing: 0.03em;
+            display: block;
+            min-height: 1.7em;
+            /* ruang untuk kursor */
+        }
+        .typewriter-cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1.1em;
+            background: var(--rose-gold-light);
+            margin-left: 2px;
+            vertical-align: text-bottom;
+            animation: cursorBlink 0.8s step-end infinite;
+        }
+        @keyframes cursorBlink {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0;
+            }
+        }
+
+        /* ==================== GALERI POLAROID ==================== */
+        .gallery-section {
+            padding: 2rem 0 3rem;
+        }
+        .gallery-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.2rem, 2.8vw, 1.6rem);
+            color: var(--text-secondary);
+            text-align: center;
+            margin-bottom: 2.5rem;
+            letter-spacing: 0.05em;
+        }
+        /* Grid polaroid */
+        .polaroid-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2.2rem 2rem;
+            padding: 0 1rem;
+        }
+        /* 
+        ==================== SATU POLAROID ====================
+        📸 GANTI FOTO: Cari atribut `src` pada tag <img> di dalam 
+        setiap `.polaroid-card` untuk mengganti foto.
+        📝 GANTI CAPTION: Cari tag `.polaroid-caption` untuk 
+        mengubah teks caption tulisan tangan.
+        */
+        .polaroid-card {
+            position: relative;
+            background: #fefefe;
+            /* Putih kertas foto */
+            padding: 14px 14px 38px 14px;
+            /* padding bawah lebih tebal untuk caption */
+            box-shadow: var(--polaroid-shadow);
+            border-radius: 2px;
+            cursor: pointer;
+            transition: transform 0.35s ease, box-shadow 0.35s ease;
+            display: inline-block;
+            /* Rotasi di-set inline via JS */;
+        }
+        .polaroid-card:hover {
+            transform: scale(1.06) rotate(0deg) !important;
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+            z-index: 10;
+        }
+        /* Gambar di dalam polaroid */
+        .polaroid-img-wrap {
+            position: relative;
+            overflow: hidden;
+            border-radius: 1px;
+            background: #e0dcd8;
+            /* warna placeholder saat loading */
+            width: 100%;
+            aspect-ratio: 4 / 5;
+            /* rasio portrait */
+            min-width: 160px;
+        }
+        .polaroid-img-wrap img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+        .polaroid-card:hover .polaroid-img-wrap img {
+            transform: scale(1.04);
+        }
+        /* Caption tulisan tangan */
+        .polaroid-caption {
+            font-family: 'Caveat', cursive;
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: #4a3f3a;
+            text-align: center;
+            margin-top: 8px;
+            line-height: 1.3;
+            letter-spacing: 0.02em;
+            min-height: 1.3em;
+            user-select: none;
+        }
+
+        /* ==================== TAPE / SELOTIP BENING ==================== */
+        .tape-piece {
+            position: absolute;
+            z-index: 5;
+            background: var(--tape-color);
+            backdrop-filter: blur(1px);
+            -webkit-backdrop-filter: blur(1px);
+            border-radius: 2px;
+            pointer-events: none;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            /* Ukuran & rotasi di-set inline via JS */;
+        }
+
+        /* ==================== LIGHTBOX ==================== */
+        #lightbox {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            background: rgba(0, 0, 0, 0.88);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.35s ease, visibility 0.35s ease;
+            cursor: pointer;
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+        }
+        #lightbox.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        #lightbox img {
+            max-width: 90vw;
+            max-height: 85vh;
+            object-fit: contain;
+            border-radius: 4px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+            cursor: default;
+            animation: lightboxIn 0.4s ease;
+        }
+        @keyframes lightboxIn {
+            from {
+                transform: scale(0.85);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        .lightbox-close {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.8rem;
+            font-size: 2.2rem;
+            color: var(--warm-white);
+            cursor: pointer;
+            z-index: 2001;
+            transition: transform 0.3s ease, color 0.3s ease;
+            user-select: none;
+            line-height: 1;
+        }
+        .lightbox-close:hover {
+            transform: scale(1.2);
+            color: var(--rose-gold-light);
+        }
+
+        /* ==================== RESPONSIVE ==================== */
+        @media (max-width: 768px) {
+            .polaroid-grid {
+                gap: 1.8rem 1.2rem;
+                padding: 0 0.5rem;
+            }
+            .polaroid-card {
+                padding: 10px 10px 28px 10px;
+            }
+            .polaroid-caption {
+                font-size: 1rem;
+                margin-top: 6px;
+            }
+            .gift-box-wrapper {
+                width: clamp(120px, 38vw, 170px);
+                height: clamp(120px, 38vw, 170px);
+            }
+            .gift-label {
+                font-size: 0.9rem;
+                margin-top: 1.2rem;
+            }
+            .hero-section {
+                padding: 2rem 0 1.5rem;
+                min-height: 160px;
+            }
+        }
+        @media (max-width: 420px) {
+            .polaroid-grid {
+                gap: 2rem 1rem;
+                justify-content: center;
+            }
+            .polaroid-card {
+                width: 75%;
+                max-width: 260px;
+            }
+            .typewriter-line {
+                font-size: 1.1rem;
+            }
+            .lightbox-close {
+                top: 1rem;
+                right: 1.2rem;
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== STARS CONTAINER (BACKGROUND) ==================== -->
+    <div class="stars-container" id="starsContainer" aria-hidden="true"></div>
+
+    <!-- ==================== OVERLAY GIFT BOX ==================== -->
+    <!-- 
+    🎁 LAYAR AWAL: Hanya menampilkan kotak kado dan teks "Klik untuk membuka kado ✨"
+    Setelah diklik, kado terbuka, confetti meledak, lalu overlay menghilang.
+    -->
+    <div id="gift-overlay">
+        <!-- Bintang di dalam overlay -->
+        <div class="overlay-stars" id="overlayStars" aria-hidden="true"></div>
+
+        <!-- Kotak Kado -->
+        <div class="gift-box-wrapper" id="giftBoxWrapper" title="Klik untuk membuka kado!">
+            <!-- Tutup kado -->
+            <div class="gift-lid" id="giftLid">
+                <div class="ribbon-h-lid"></div>
+            </div>
+            <!-- Simpul pita -->
+            <div class="gift-bow">
+                <div class="gift-bow-center"></div>
+            </div>
+            <!-- Badan kado -->
+            <div class="gift-body"></div>
+            <div class="gift-ribbon-h"></div>
+        </div>
+
+        <!-- Label ajakan klik -->
+        <p class="gift-label">Klik untuk membuka kado ✨</p>
+    </div>
+
+    <!-- ==================== KONTEN UTAMA ==================== -->
+    <main id="main-content">
+        <!-- Hero Section dengan Typewriter Effect -->
+        <section class="hero-section">
+            <div class="typewriter-wrapper" id="typewriterWrapper">
+                <span class="typewriter-line" id="typewriterLine"></span>
+                <span class="typewriter-cursor" id="typewriterCursor"></span>
+            </div>
+        </section>
+
+        <!-- Galeri Foto Polaroid -->
+        <section class="gallery-section">
+            <h2 class="gallery-title">✨ Momen Spesial ✨</h2>
+            <div class="polaroid-grid" id="polaroidGrid">
+                <!-- 
+                ==================== POLAROID 1 ====================
+                📸 GANTI FOTO: Ubah atribut src pada <img> di bawah.
+                📝 GANTI CAPTION: Ubah teks di dalam .polaroid-caption.
+                -->
+                <div class="polaroid-card" data-full-img="https://picsum.photos/seed/bday1/800/1000">
+                    <div class="polaroid-img-wrap">
+                        <!-- 
+                        ✏️ GANTI FOTO 1: Ubah src di bawah ini.
+                        Gunakan foto portrait (rasio 4:5) untuk hasil terbaik.
+                        -->
+                        <img
+                        src="https://picsum.photos/seed/bday1/400/500"
+                        alt="Foto kenangan 1"
+                        loading="lazy"
+                        >
+                    </div>
+                    <p class="polaroid-caption">
+                        <!-- ✏️ GANTI CAPTION 1 -->
+                        Senyum paling manis 🤍
+                    </p>
+                </div>
+
+                <!-- ==================== POLAROID 2 ==================== -->
+                <div class="polaroid-card" data-full-img="https://picsum.photos/seed/bday2/800/1000">
+                    <div class="polaroid-img-wrap">
+                        <!-- ✏️ GANTI FOTO 2 -->
+                        <img
+                        src="https://picsum.photos/seed/bday2/400/500"
+                        alt="Foto kenangan 2"
+                        loading="lazy"
+                        >
+                    </div>
+                    <p class="polaroid-caption">
+                        <!-- ✏️ GANTI CAPTION 2 -->
+                        Hari yang tak terlupakan
+                    </p>
+                </div>
+
+                <!-- ==================== POLAROID 3 ==================== -->
+                <div class="polaroid-card" data-full-img="https://picsum.photos/seed/bday3/800/1000">
+                    <div class="polaroid-img-wrap">
+                        <!-- ✏️ GANTI FOTO 3 -->
+                        <img
+                        src="https://picsum.photos/seed/bday3/400/500"
+                        alt="Foto kenangan 3"
+                        loading="lazy"
+                        >
+                    </div>
+                    <p class="polaroid-caption">
+                        <!-- ✏️ GANTI CAPTION 3 -->
+                        Cahaya di hidupku 🌟
+                    </p>
+                </div>
+
+                <!-- ==================== POLAROID 4 ==================== -->
+                <div class="polaroid-card" data-full-img="https://picsum.photos/seed/bday4/800/1000">
+                    <div class="polaroid-img-wrap">
+                        <!-- ✏️ GANTI FOTO 4 -->
+                        <img
+                        src="https://picsum.photos/seed/bday4/400/500"
+                        alt="Foto kenangan 4"
+                        loading="lazy"
+                        >
+                    </div>
+                    <p class="polaroid-caption">
+                        <!-- ✏️ GANTI CAPTION 4 -->
+                        Selalu bersama
+                    </p>
+                </div>
+
+                <!-- ==================== POLAROID 5 ==================== -->
+                <div class="polaroid-card" data-full-img="https://picsum.photos/seed/bday5/800/1000">
+                    <div class="polaroid-img-wrap">
+                        <!-- ✏️ GANTI FOTO 5 -->
+                        <img
+                        src="https://picsum.photos/seed/bday5/400/500"
+                        alt="Foto kenangan 5"
+                        loading="lazy"
+                        >
+                    </div>
+                    <p class="polaroid-caption">
+                        <!-- ✏️ GANTI CAPTION 5 -->
+                        Tertawa bersama 💛
+                    </p>
+                </div>
+
+                <!-- ==================== POLAROID 6 ==================== -->
+                <div class="polaroid-card" data-full-img="https://picsum.photos/seed/bday6/800/1000">
+                    <div class="polaroid-img-wrap">
+                        <!-- ✏️ GANTI FOTO 6 -->
+                        <img
+                        src="https://picsum.photos/seed/bday6/400/500"
+                        alt="Foto kenangan 6"
+                        loading="lazy"
+                        >
+                    </div>
+                    <p class="polaroid-caption">
+                        <!-- ✏️ GANTI CAPTION 6 -->
+                        Kamu adalah anugerah
+                    </p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== LIGHTBOX ==================== -->
+    <!-- Lightbox untuk memperbesar foto polaroid saat diklik -->
+    <div id="lightbox" aria-hidden="true">
+        <span class="lightbox-close" id="lightboxClose" title="Tutup">&times;</span>
+        <img src="" alt="Foto diperbesar" id="lightboxImg">
+    </div>
+
+    <script>
+        // ==================== VANILLA JAVASCRIPT ====================
+
+        // ==================== GENERATE BINTANG BACKGROUND ====================
+        /**
+         * Membuat bintang-bintang kecil berkelap-kelip di background.
+         * @param {string} containerId - ID elemen container bintang
+         * @param {number} count - Jumlah bintang
+         */
+        function generateStars(containerId, count = 70) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            const fragment = document.createDocumentFragment();
+            for (let i = 0; i < count; i++) {
+                const star = document.createElement('span');
+                star.classList.add('star-dot');
+                const size = Math.random() * 3 + 1.2; // ukuran 1.2px - 4.2px
+                star.style.width = size + 'px';
+                star.style.height = size + 'px';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.setProperty('--twinkle-dur', (Math.random() * 3 + 2) + 's');
+                star.style.setProperty('--twinkle-delay', (Math.random() * 5) + 's');
+                fragment.appendChild(star);
+            }
+            container.appendChild(fragment);
+        }
+        // Generate bintang untuk background konten utama
+        generateStars('starsContainer', 65);
+        // Generate bintang untuk overlay gift
+        generateStars('overlayStars', 55);
+
+        // ==================== GIFT BOX INTERACTION ====================
+        const giftOverlay = document.getElementById('gift-overlay');
+        const giftBoxWrapper = document.getElementById('giftBoxWrapper');
+        const giftLid = document.getElementById('giftLid');
+        const mainContent = document.getElementById('main-content');
+        let giftOpened = false;
+
+        /**
+         * Fungsi membuka kado:
+         * 1. Animasi tutup terbuka
+         * 2. Ledakan confetti emas & sparkles
+         * 3. Setelah delay, overlay fade out & konten utama muncul
+         */
+        function openGift() {
+            if (giftOpened) return;
+            giftOpened = true;
+
+            // 1. Buka tutup kado
+            giftLid.classList.add('open');
+
+            // 2. Confetti ledakan pertama (dari tengah)
+            confetti({
+                particleCount: 120,
+                spread: 100,
+                origin: { y: 0.55, x: 0.5 },
+                colors: ['#b76e79', '#e8c4c8', '#c9a96e', '#faf3f0', '#d4a0a7', '#f0d78c'],
+                shapes: ['circle', 'square'],
+                scalar: 1.1,
+                ticks: 300,
+            });
+
+            // 3. Confetti ledakan kedua (sedikit delay, lebih lebar)
+            setTimeout(() => {
+                confetti({
+                    particleCount: 80,
+                    spread: 140,
+                    origin: { y: 0.5, x: 0.5 },
+                    colors: ['#b76e79', '#faf3f0', '#c9a96e', '#e8c4c8'],
+                    shapes: ['star'],
+                    scalar: 1.4,
+                    ticks: 250,
+                });
+            }, 200);
+
+            // 4. Confetti ledakan ketiga (lebih ringan)
+            setTimeout(() => {
+                confetti({
+                    particleCount: 50,
+                    spread: 160,
+                    origin: { y: 0.45, x: 0.5 },
+                    colors: ['#d4a0a7', '#faf3f0', '#c9a96e'],
+                    shapes: ['circle'],
+                    scalar: 0.9,
+                    ticks: 200,
+                });
+            }, 400);
+
+            // 5. Sembunyikan overlay setelah animasi selesai
+            setTimeout(() => {
+                giftOverlay.classList.add('hidden');
+                // Tampilkan konten utama
+                mainContent.classList.add('visible');
+                // Mulai typewriter effect
+                startTypewriter();
+            }, 900);
+        }
+
+        // Event listener: klik pada overlay (seluruh area) untuk membuka kado
+        giftOverlay.addEventListener('click', openGift);
+
+        // ==================== TYPEWRITER EFFECT ====================
+        /**
+         * ✏️ GANTI TEKS UCAPAN DI SINI:
+         * Ubah array `typewriterLines` untuk menyesuaikan pesan ulang tahun.
+         * Setiap elemen array akan diketik sebagai satu baris.
+         * Gunakan '\n' di dalam string untuk baris baru manual (opsional).
+         */
+        const typewriterLines = [
+            'Untuk seseorang yang paling istimewa...',
+            'Selamat Ulang Tahun, sayang! 🎂',
+            'Semoga harimu seindah senyumanmu,',
+            'sehangat pelukan pagi,',
+            'dan secerah bintang malam ini.',
+            'Kamu adalah anugerah terindah ✨',
+            'Aku bersyukur bisa mengenalmu.',
+            'Selamat menikmati hari spesialmu! 🤍',
+        ];
+
+        const typewriterLineEl = document.getElementById('typewriterLine');
+        const typewriterCursor = document.getElementById('typewriterCursor');
+        let typewriterRunning = false;
+
+        function startTypewriter() {
+            if (typewriterRunning) return;
+            typewriterRunning = true;
+
+            let lineIndex = 0;
+            let charIndex = 0;
+            let currentLine = typewriterLines[lineIndex];
+
+            function typeNextChar() {
+                if (lineIndex >= typewriterLines.length) {
+                    // Semua baris selesai diketik, kursor tetap berkedip
+                    typewriterCursor.style.display = 'inline-block';
+                    return;
+                }
+
+                if (charIndex < currentLine.length) {
+                    // Ketik satu karakter
+                    typewriterLineEl.textContent += currentLine.charAt(charIndex);
+                    charIndex++;
+                    typewriterCursor.style.display = 'inline-block';
+                    // Kecepatan ketik acak (30-70ms) terasa natural
+                    const speed = Math.random() * 40 + 30;
+                    setTimeout(typeNextChar, speed);
+                } else {
+                    // Baris selesai, tambahkan newline, lanjut ke baris berikutnya
+                    typewriterLineEl.textContent += '\n';
+                    lineIndex++;
+                    charIndex = 0;
+                    if (lineIndex < typewriterLines.length) {
+                        currentLine = typewriterLines[lineIndex];
+                        // Jeda antar baris lebih panjang (400-700ms)
+                        setTimeout(typeNextChar, 500);
+                    } else {
+                        // Selesai semua
+                        typewriterCursor.style.display = 'inline-block';
+                    }
+                }
+            }
+
+            // Reset dan mulai
+            typewriterLineEl.textContent = '';
+            typewriterCursor.style.display = 'inline-block';
+            typeNextChar();
+        }
+
+        // ==================== POLAROID: ROTASI ACAK & TAPE ====================
+        /**
+         * Mengaplikasikan rotasi acak dan menambahkan selotip (tape)
+         * pada setiap kartu polaroid untuk efek "ditempel di dinding".
+         */
+        function setupPolaroids() {
+            const polaroidCards = document.querySelectorAll('.polaroid-card');
+            polaroidCards.forEach((card) => {
+                // Rotasi acak antara -5.5° sampai +5.5°
+                const rotation = (Math.random() * 11 - 5.5).toFixed(2);
+                card.style.transform = `rotate(${rotation}deg)`;
+                // Simpan rotasi awal untuk hover reset
+                card.dataset.rotation = rotation;
+
+                // Tambahkan 2 buah tape/selotip di atas polaroid
+                for (let t = 0; t < 2; t++) {
+                    const tape = document.createElement('span');
+                    tape.classList.add('tape-piece');
+                    // Lebar tape: 35-55px, tinggi: 10-16px
+                    const tapeW = Math.random() * 20 + 35;
+                    const tapeH = Math.random() * 6 + 10;
+                    tape.style.width = tapeW + 'px';
+                    tape.style.height = tapeH + 'px';
+                    // Posisi horizontal: 10%-75% dari kiri
+                    tape.style.left = (Math.random() * 65 + 10) + '%';
+                    // Posisi vertikal: tape pertama di area atas (-8px s.d 6px), tape kedua agak bawah
+                    if (t === 0) {
+                        tape.style.top = (Math.random() * 14 - 8) + 'px';
+                    } else {
+                        tape.style.top = (Math.random() * 10 + 6) + 'px';
+                    }
+                    // Rotasi tape: -20° sampai +20°
+                    tape.style.transform = `rotate(${(Math.random() * 40 - 20).toFixed(1)}deg)`;
+                    card.appendChild(tape);
+                }
+            });
+        }
+        setupPolaroids();
+
+        // ==================== LIGHTBOX ====================
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightboxImg');
+        const lightboxClose = document.getElementById('lightboxClose');
+
+        /**
+         * Membuka lightbox dengan gambar resolusi penuh.
+         * Menggunakan data-full-img untuk gambar resolusi tinggi.
+         */
+        function openLightbox(imgSrc) {
+            lightboxImg.src = imgSrc;
+            lightbox.classList.add('active');
+            lightbox.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+        }
+
+        /** Menutup lightbox */
+        function closeLightbox() {
+            lightbox.classList.remove('active');
+            lightbox.setAttribute('aria-hidden', 'true');
+            lightboxImg.src = '';
+            document.body.style.overflow = '';
+        }
+
+        // Event: klik polaroid -> buka lightbox
+        document.getElementById('polaroidGrid').addEventListener('click', function(e) {
+            const card = e.target.closest('.polaroid-card');
+            if (!card) return;
+            // Ambil URL gambar resolusi tinggi dari atribut data-full-img
+            const fullImg = card.getAttribute('data-full-img');
+            // Fallback ke src gambar di dalam polaroid
+            const imgEl = card.querySelector('img');
+            const srcToUse = fullImg || (imgEl ? imgEl.src : '');
+            if (srcToUse) {
+                openLightbox(srcToUse);
+            }
+        });
+
+        // Event: klik backdrop lightbox -> tutup
+        lightbox.addEventListener('click', function(e) {
+            if (e.target === lightbox || e.target === lightboxClose) {
+                closeLightbox();
+            }
+        });
+
+        // Event: tombol Escape -> tutup lightbox
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && lightbox.classList.contains('active')) {
+                closeLightbox();
+            }
+        });
+
+        // ==================== SMOOTH SCROLL SETELAH TYPEWRITER ====================
+        // Setelah typewriter selesai, user bisa scroll ke galeri dengan lembut.
+        // Tidak perlu kode tambahan karena CSS scroll-behavior: smooth sudah diterapkan.
+
+        console.log('🎁 Website ucapan ulang tahun siap!');
+        console.log('📝 Untuk mengganti teks ucapan, cari variabel "typewriterLines" di JavaScript.');
+        console.log('📸 Untuk mengganti foto polaroid, cari tag <img> di dalam .polaroid-card dan ubah src-nya.');
+        console.log('📝 Untuk mengganti caption, cari .polaroid-caption di HTML.');
+        console.log('🔗 Untuk link web Anda, ganti placeholder picsum dengan URL foto asli Anda.');
+        console.log('💡 Template Kartu Undangan QR Code ada di komentar paling bawah file ini.');
+    </script>
+
+    <!--
+    ==================== TEMPLATE KARTU UNDANGAN QR CODE ====================
+    ═══════════════════════════════════════════════════════════════════════
+    Di bawah ini adalah template HTML terpisah untuk "Kartu Undangan QR Code"
+    yang bisa dicetak atau dibagikan via WhatsApp.
+    Template ini menginstruksikan penerima untuk scan QR Code berbentuk Love
+    yang akan mengarah ke website ucapan ulang tahun di atas.
+    ═══════════════════════════════════════════════════════════════════════
+
+    ✂️ COPY MULAI DARI SINI UNTUK KARTU UNDANGAN (file terpisah: kartu-undangan.html) ✂️
+    ───────────────────────────────────────────────────────────────────────
+
+    <!DOCTYPE html>
+    <html lang="id">
+    <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kartu Undangan Ulang Tahun</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Caveat:wght@600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background: #1a1c2e;
+    font-family: 'Inter', sans-serif;
+    padding: 20px;
+    }
+    .invitation-card {
+    background: linear-gradient(160deg, #fefefe 0%, #faf3f0 40%, #fdf5f5 100%);
+    border-radius: 20px;
+    padding: 2.5rem 2rem 2rem;
+    max-width: 420px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    position: relative;
+    overflow: hidden;
+    }
+    .invitation-card::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 120px; height: 120px;
+    background: radial-gradient(circle, rgba(183,110,121,0.25) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+    }
+    .invitation-card::after {
+    content: '';
+    position: absolute;
+    bottom: -30px; left: -30px;
+    width: 100px; height: 100px;
+    background: radial-gradient(circle, rgba(201,169,110,0.2) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+    }
+    .card-icon { font-size: 3rem; margin-bottom: 0.5rem; position: relative; z-index: 1; }
+    .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #4a2c32;
+    margin-bottom: 0.4rem;
+    position: relative; z-index: 1;
+    }
+    .card-subtitle {
+    font-family: 'Caveat', cursive;
+    font-size: 1.3rem;
+    color: #8b5e65;
+    margin-bottom: 1.2rem;
+    position: relative; z-index: 1;
+    }
+    .card-message {
+    font-size: 0.95rem;
+    color: #5a4a4d;
+    line-height: 1.6;
+    margin-bottom: 1.6rem;
+    position: relative; z-index: 1;
+    }
+    /* Area QR Code - letakkan QR Code Love di sini */
+    .qr-placeholder {
+    display: inline-block;
+    width: 170px;
+    height: 170px;
+    border: 3px dashed #d4a0a7;
+    border-radius: 16px;
+    background: #fff;
+    margin: 0 auto 1rem;
+    position: relative; z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #b76e79;
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+    }
+    /* 
+    ✏️ GANTI: Setelah generate QR Code, ganti .qr-placeholder dengan <img> QR Code.
+    Gunakan QR Code berbentuk LOVE dari generator online seperti QRCode Monkey.
+    */
+    .qr-note {
+    font-size: 0.8rem;
+    color: #9a8a8c;
+    letter-spacing: 0.03em;
+    position: relative; z-index: 1;
+    }
+    .qr-note strong { color: #b76e79; }
+    </style>
+    </head>
+    <body>
+    <div class="invitation-card">
+    <div class="card-icon">💌</div>
+    <h1 class="card-title">Kamu Diundang!</h1>
+    <p class="card-subtitle">Ada sesuatu yang spesial menantimu...</p>
+    <p class="card-message">
+    Scan <strong>QR Code</strong> di bawah ini<br>
+    untuk membuka kado spesial yang udah aku siapin 🎁✨
+    </p>
+    <!-- 
+    ╔══════════════════════════════╗
+    ║  LETAKKAN QR CODE LOVE DI   ║
+    ║  DALAM AREA INI             ║
+    ║  (ganti placeholder di      ║
+    ║   bawah dengan <img>)       ║
+    ╚══════════════════════════════╝
+    -->
+    <div class="qr-placeholder">
+    [ QR Code Love ]
+    </div>
+    <!-- ✏️ GANTI: <img src="qr-code-love.png" alt="Scan QR Code" style="width:170px; height:170px; border-radius:12px;"> -->
+    <p class="qr-note">
+    📱 <strong>Scan QR Code</strong> di atas<br>pakai kamera HP kamu ya!
+    </p>
+    </div>
+    </body>
+    </html>
+
+    ───────────────────────────────────────────────────────────────────────
+    ✂️ COPY SAMPAI SINI UNTUK KARTU UNDANGAN ✂️
+
+    ═══════════════════════════════════════════════════════════════════════
+    PETUNJUK PENGGUNAAN:
+    1. Generate QR Code berbentuk LOVE yang mengarah ke URL website ini.
+    Gunakan layanan seperti QRCode Monkey (www.qrcode-monkey.com)
+    dan pilih bentuk "Heart/Love".
+    2. Simpan gambar QR Code, lalu ganti placeholder di atas dengan
+    tag <img src="nama-file-qr.png" alt="Scan QR Code">.
+    3. Kartu undangan ini bisa dicetak (ukuran cocok untuk A5/A6)
+    atau dibagikan langsung via WhatsApp sebagai gambar.
+    ════════════════════════════════════════════════════
